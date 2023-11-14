@@ -136,7 +136,8 @@ class CarController:
           self.apply_brake = 0
         elif near_stop and stopping and not CC.cruiseControl.resume:
           self.apply_gas = self.params.INACTIVE_REGEN
-          self.apply_brake = int(min(-100 * self.CP.stopAccel, self.params.MAX_BRAKE))
+          brake_step = int(min(1, self.CP.stoppingDecelRate * DT_CTRL * 4))
+          self.apply_brake = int(max(self.apply_brake + brake_step, min(-100 * self.CP.stopAccel, self.params.MAX_BRAKE)))
         else:
           # Normal operation
           brake_accel = actuators.accel + self.accel_g * interp(CS.out.vEgo, BRAKE_PITCH_FACTOR_BP, BRAKE_PITCH_FACTOR_V)
